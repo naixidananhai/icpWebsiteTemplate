@@ -134,9 +134,109 @@ foreach ($row in $rows) {
 
 $results | Export-Csv -LiteralPath $ledgerPath -NoTypeInformation -Encoding UTF8
 
+# ---------- 批量报告：文案重复度 / 图片复用率 ----------
+$reportPath = Join-Path $root ("批量报告_" + $stamp + ".md")
+$matrixPath = Join-Path $root ("相似度矩阵_" + $stamp + ".csv")
+
+$siteStats = @()
+foreach ($r in $results) {
+    if ($r.状态 -ne '成功') { continue }
+    $dir = [string]$r.输出目录
+    if (-not (Test-Path -LiteralPath $dir)) { continue }
+
+    $sentences = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($jsName in @('data.js', 'goods.js')) {
+        $p = Join-Path (Join-Path $dir 'js') $jsName
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        $text = [System.IO.File]::ReadAllText($p)
+        foreach ($m in [regex]::Matches($text, '[\u4e00-\u9fa5]{8,}')) {
+            [void]$sentences.Add($m.Value)
+        }
+    }
+
+    $images = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($f in (Get-ChildItem -LiteralPath $dir -Recurse -File -Filter *.html)) {
+        $html = [System.IO.File]::ReadAllText($f.FullName)
+        foreach ($m in [regex]::Matches($html, 'images/[A-Za-z0-9_\-./]+\.(webp|jpg|jpeg|png|svg)')) {
+            [void]$images.Add($m.Value)
+        }
+    }
+
+    $siteStats += [pscustomobject]@{
+        简称 = [string]$r.简称
+        文案数 = $sentences.Count
+        图片数 = $images.Count
+        文案集 = $sentences
+        图片集 = $images
+    }
+}
+
+$pairRows = @()
+$highPairs = 0
+$maxPair = $null
+$maxScore = -1.0
+$sumScore = 0.0
+$pairCount = 0
+for ($i = 0; $i -lt $siteStats.Count; $i++) {
+    for ($j = $i + 1; $j -lt $siteStats.Count; $j++) {
+        $a = $siteStats[$i]
+        $b = $siteStats[$j]
+        $inter = 0
+        foreach ($s in $a.文案集) { if ($b.文案集.Contains($s)) { $inter++ } }
+        $union = $a.文案数 + $b.文案数 - $inter
+        $score = if ($union -gt 0) { [Math]::Round($inter / $union, 3) } else { 0 }
+        $imgInter = 0
+        foreach ($img in $a.图片集) { if ($b.图片集.Contains($img)) { $imgInter++ } }
+        $imgUnion = $a.图片数 + $b.图片数 - $imgInter
+        $imgScore = if ($imgUnion -gt 0) { [Math]::Round($imgInter / $imgUnion, 3) } else { 0 }
+
+        $pairRows += [pscustomobject]@{
+            主体A = $a.简称; 主体B = $b.简称; 文案相似度 = $score; 图片相似度 = $imgScore
+        }
+        $sumScore += $score
+        $pairCount++
+        if ($score -ge 0.6) { $highPairs++ }
+        if ($score -gt $maxScore) { $maxScore = $score; $maxPair = ($a.简称 + " / " + $b.简称) }
+    }
+}
+$avgScore = if ($pairCount -gt 0) { [Math]::Round($sumScore / $pairCount, 3) } else { 0 }
+$sortedPairs = @($pairRows | Sort-Object -Property 文案相似度 -Descending)
+$sortedPairs | Export-Csv -LiteralPath $matrixPath -NoTypeInformation -Encoding UTF8
+
+$allImages = New-Object 'System.Collections.Generic.HashSet[string]'
+$totalImageRefs = 0
+foreach ($s in $siteStats) {
+    foreach ($img in $s.图片集) { [void]$allImages.Add($img); $totalImageRefs++ }
+}
+$reuseRate = if ($totalImageRefs -gt 0) { [Math]::Round(1 - ($allImages.Count / $totalImageRefs), 3) } else { 0 }
+
+$rb = New-Object System.Text.StringBuilder
+[void]$rb.AppendLine('# 批量生成报告（' + $stamp + '）')
+[void]$rb.AppendLine('')
+[void]$rb.AppendLine('- 主体：成功 ' + $okCount + ' 个，失败 ' + $failCount + ' 个，共 ' + $rows.Count + ' 个')
+[void]$rb.AppendLine('- 文案相似度（两两平均）：' + $avgScore + '；0.6 以上组合：' + $highPairs + ' 组')
+if ($maxPair) { [void]$rb.AppendLine('- 最相似组合：' + $maxPair + '（' + $maxScore + '）') }
+[void]$rb.AppendLine('- 图片：引用 ' + $totalImageRefs + ' 次，去重 ' + $allImages.Count + ' 张，复用率 ' + ($reuseRate * 100) + '%')
+[void]$rb.AppendLine('')
+[void]$rb.AppendLine('| 主体 | 文案片段 | 引用图片 |')
+[void]$rb.AppendLine('|---|---|---|')
+foreach ($s in $siteStats) { [void]$rb.AppendLine('| ' + $s.简称 + ' | ' + $s.文案数 + ' | ' + $s.图片数 + ' |') }
+[void]$rb.AppendLine('')
+[void]$rb.AppendLine('## 最相似的五组')
+[void]$rb.AppendLine('')
+[void]$rb.AppendLine('| 主体A | 主体B | 文案相似度 | 图片相似度 |')
+[void]$rb.AppendLine('|---|---|---|---|')
+foreach ($pr in ($sortedPairs | Select-Object -First 5)) {
+    [void]$rb.AppendLine('| ' + $pr.主体A + ' | ' + $pr.主体B + ' | ' + $pr.文案相似度 + ' | ' + $pr.图片相似度 + ' |')
+}
+[void]$rb.AppendLine('')
+[void]$rb.AppendLine('读法：文案相似度是各站 `data.js` / `goods.js` 里中文片段的 Jaccard 交集比；图片相似度按各站引用的图片路径算。0.6 以上说明两站内容来源池太小，容易被看出是同一套站，建议扩内容库或按行业/地区再分组抽取。')
+[System.IO.File]::WriteAllText($reportPath, $rb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+
 Write-Host ""
 Write-Host ("批量完成：成功 " + $okCount + " 个，失败 " + $failCount + " 个，共 " + $rows.Count + " 个主体。") -ForegroundColor Green
 Write-Host ("输出目录：" + $outRoot)
 Write-Host ("生成记录：" + $ledgerPath) -ForegroundColor Cyan
+Write-Host ("批量报告：" + $reportPath) -ForegroundColor Cyan
 if ($failCount -gt 0) { exit 1 }
 exit 0

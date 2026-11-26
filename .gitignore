@@ -23,3 +23,5 @@ Desktop.ini
 主体清单.csv
 临时/
 生成记录*.csv
+批量报告_*.md
+相似度矩阵_*.csv
