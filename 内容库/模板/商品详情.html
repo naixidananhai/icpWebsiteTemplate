@@ -1,104 +1,112 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{名称}} - 【公司简称】{{栏目名}}</title>
+    <meta name="description" content="{{名称}}：{{卖点}}">
+    <link rel="stylesheet" href="../css/legacy/style.css">
+    <link rel="stylesheet" href="../css/product.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <h1>【公司简称】</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">公司官网</a></li>
+                    <li><a href="platform.html">平台首页</a></li>
+                    <li><a href="job-list.html">企业咨询</a></li>
+                    <li><a href="list.html">{{栏目名}}</a></li>
+                    <li><a href="merchant.html">商家入驻</a></li>
+                    <li><a href="post.html">发布信息</a></li>
+                    <li><a href="user-center.html">用户中心</a></li>
+                    <li><a href="rules.html">合规中心</a></li>
+                    <li><a href="login-platform.html">登录</a></li>
+                    <li><a href="register-platform.html">注册</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
 
-	<head>
-		<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>{{名称}} - 【公司简称】{{栏目名}}</title>
-		<meta name="description" content="{{名称}}：{{卖点}}">
-		<link rel="stylesheet" type="text/css" href="../css/reset.css">
-		<link rel="stylesheet" type="text/css" href="../css/main.css">
-		<link rel="stylesheet" type="text/css" href="../css/product.css">
-		<link rel="stylesheet" type="text/css" href="../css/theme.css">
-	</head>
+    <main class="goods_wrap">
+        <div class="breadcrumb">
+            <a href="../index.html">首页</a><span>/</span><a href="list.html">{{栏目名}}</a><span>/</span><a href="list.html">{{品类}}</a><span>/</span>{{名称}}
+        </div>
 
-	<body>
+        <section class="goods_section">
+            <div class="goods_top">
+                <div class="goods_media">
+                    <img src="../images/goods/{{图片}}" alt="{{名称}}">
+                </div>
+                <div class="goods_info">
+                    <h1 class="goods_title">{{名称}}</h1>
+                    <ul class="tag_list">{{标签HTML}}</ul>
+                    <div class="price_line">
+                        <span class="price_num"><em>¥</em>{{价格}}</span><span class="price_unit">/ {{单位}}（含税，支持对公转账）</span>
+                    </div>
+                    <p class="goods_desc">{{卖点}}</p>
+                    <div class="buy_row">
+                        <a href="order.html?sku={{编号}}" class="btn btn-primary">{{下单文案}}</a>
+                        <a href="merchant.html" class="btn btn-secondary">{{配套按钮文案}}</a>
+                    </div>
+                    <div class="store_box">
+                        <p>发布店铺：<strong>{{店铺}}</strong>（平台自营）</p>
+                        <p>客服热线：<a class="contact-link" href="tel:【客服热线】">【客服热线】</a>　投诉邮箱：<a class="contact-link" href="mailto:【投诉邮箱】">【投诉邮箱】</a></p>
+                        <p>{{履约说明}}</p>
+                    </div>
+                </div>
+            </div>
 
-		<div class="navbar_con">
-			<div class="navbar">
-				<h1 class="fl">【公司简称】</h1>
-				<ul class="navlist fl">
-					<li><a href="../index.html">公司首页</a></li>
-					<li class="interval">|</li>
-					<li><a href="platform.html">经营平台</a></li>
-					<li class="interval">|</li>
-					<li><a href="job-list.html">企业咨询</a></li>
-					<li class="interval">|</li>
-					<li><a href="list.html">{{栏目名}}</a></li>
-					<li class="interval">|</li>
-					<li><a href="merchant.html">商家入驻</a></li>
-					<li class="interval">|</li>
-					<li><a href="user-center.html">用户中心</a></li>
-					<li class="interval">|</li>
-					<li><a href="rules.html">合规中心</a></li>
-					<li class="interval">|</li>
-					<li><a href="login-platform.html">登录</a></li>
-				</ul>
-			</div>
-		</div>
+            <div class="goods_detail">
+                <h3>{{说明标题}}</h3>
+                <p>{{描述}}</p>
+                <h3>{{规格标题}}</h3>
+                <table class="spec_table">
+                    <tbody>
+                        {{参数行HTML}}
+                    </tbody>
+                </table>
+            </div>
 
-		<div class="goods_wrap">
-			<div class="breadcrumb">
-				<a href="../index.html">首页</a><span>/</span><a href="list.html">{{栏目名}}</a><span>/</span><a href="list.html">{{品类}}</a><span>/</span>{{名称}}
-			</div>
+            <div class="related">
+                <h3>同类{{栏目名}}</h3>
+                <div class="goods_grid">{{相关HTML}}</div>
+            </div>
+        </section>
+    </main>
 
-			<section class="goods_section">
-				<div class="goods_top">
-					<div class="goods_media">
-						<img src="../images/goods/{{图片}}" alt="{{名称}}">
-					</div>
-					<div class="goods_info">
-						<h1 class="goods_title">{{名称}}</h1>
-						<ul class="tag_list">{{标签HTML}}</ul>
-						<div class="price_line">
-							<span class="price_num"><em>¥</em>{{价格}}</span><span class="price_unit">/ {{单位}}（含税，支持对公转账）</span>
-						</div>
-						<p class="goods_desc">{{卖点}}</p>
-						<div class="qty_row">
-							<span>采购数量</span>
-							<input type="text" value="1" aria-label="采购数量">
-							<span>库存充足，支持批量议价</span>
-						</div>
-						<div class="buy_row">
-							<a href="../pages/order.html?sku={{编号}}" class="primary_btn">{{下单文案}}</a>
-							<a href="../pages/merchant.html" class="secondary_btn">{{配套按钮文案}}</a>
-						</div>
-						<div class="store_box">
-							<p>发布店铺：<strong>{{店铺}}</strong>（平台自营）</p>
-							<p>客服热线：<a class="contact-link" href="tel:【客服热线】">【客服热线】</a>　投诉邮箱：<a class="contact-link" href="mailto:【投诉邮箱】">【投诉邮箱】</a></p>
-							<p>{{履约说明}}</p>
-						</div>
-					</div>
-				</div>
-
-				<div class="goods_detail">
-					<h3>{{说明标题}}</h3>
-					<p>{{描述}}</p>
-					<h3>{{规格标题}}</h3>
-					<table class="spec_table">
-						<tbody>
-							{{参数行HTML}}
-						</tbody>
-					</table>
-				</div>
-
-				<div class="related">
-					<h3>同类商品</h3>
-					<div class="goods_grid">{{相关HTML}}</div>
-				</div>
-			</section>
-		</div>
-
-		<div class="footer">
-			<div class="foot_link">
-				<a href="https://beian.miit.gov.cn/">ICP备案号：【ICP备案号】</a>
-				<span>|</span>
-				<a href="#">公安联网备案号：【公安备案号】</a>
-			</div>
-			<p>公司名称：【公司名称】　地址：【注册地址】</p>
-			<p>法定代表人：【法定代表人】　客服热线：【客服热线】　投诉邮箱：【投诉邮箱】</p>
-		</div>
-
-	</body>
-
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>【公司名称】</h3>
+                    <p>法定代表人：【法定代表人】</p>
+                    <p>地址：【注册地址】</p>
+                    <p>客服热线：<a class="contact-link" href="tel:【客服热线】">【客服热线】</a>　投诉邮箱：<a class="contact-link" href="mailto:【投诉邮箱】">【投诉邮箱】</a></p>
+                </div>
+                <div class="footer-links">
+                    <h4>许可与备案</h4>
+                    <ul>
+                        <li><a href="https://beian.miit.gov.cn/">ICP备案号：【ICP备案号】</a></li>
+                        <li><a href="#">公安联网备案号：【公安备案号】</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>平台规则</h4>
+                    <ul>
+                        <li><a href="agreement.html">用户协议</a></li>
+                        <li><a href="privacy.html">隐私政策</a></li>
+                        <li><a href="rules.html">交易与发布规则</a></li>
+                        <li><a href="security.html">网络与信息安全</a></li>
+                        <li><a href="complaint.html">投诉举报</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
 </html>

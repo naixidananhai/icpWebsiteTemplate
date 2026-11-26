@@ -71,3 +71,13 @@
   .goods_media { width: 100%; flex: none; }
   .goods_grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 商品页与全站现代页头/页脚对齐后的局部收敛 */
+.banner { padding: 56px 0 44px; }
+.banner-content h2 { font-size: 42px; margin-bottom: 12px; }
+.banner-content p { margin-bottom: 0; }
+.goods_wrap { padding-bottom: 64px; }
+.banner { margin-bottom: 0; }
+main.goods_wrap { padding: 24px 0 64px; }
+.goods_section { margin-bottom: 0; }
+.footer-content h3 { font-size: 16px; margin-bottom: 10px; }
