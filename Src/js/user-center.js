@@ -46,10 +46,10 @@ const defaultOrders = [
 ];
 
 const defaultMerchantApplications = [
-    { name: '壹贰叁肆伍（吉林省）企业管理有限公司', status: '已通过' },
-    { name: '吉林省元禾科技有限公司', status: '已通过' },
-    { name: '吉林省云隐科技有限公司', status: '已通过' },
-    { name: '长春铂弘商务服务有限公司', status: '已通过' }
+    { name: '启联通讯设备有限公司', status: '已通过' },
+    { name: '恒信办公设备有限公司', status: '已通过' },
+    { name: '云脉信息科技有限公司', status: '已通过' },
+    { name: '通联智能科技有限公司', status: '已通过' }
 ];
 
 const defaultPosts = [

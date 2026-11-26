@@ -454,6 +454,28 @@ section > h2 {
     text-align: right;
 }
 
+.qty-input {
+    width: 78px;
+    padding: 6px 10px;
+    border: 1px solid var(--c-hairline);
+    border-radius: var(--r-sm);
+    font-size: 15px;
+    color: var(--c-ink);
+    background: #fff;
+    text-align: center;
+}
+
+.qty-input:focus {
+    outline: none;
+    border-color: var(--c-primary);
+}
+
+.order-total {
+    color: var(--c-primary);
+    font-weight: 600;
+    font-size: 18px;
+}
+
 .summary-row:last-child,
 .order-line:last-child,
 .dashboard-row:last-child {

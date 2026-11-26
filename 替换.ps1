@@ -16,6 +16,11 @@ function Format-Price($v) {
     return [string]$v
 }
 
+function To-JsString([string]$s) {
+    if ($null -eq $s) { return '' }
+    return $s.Replace('\', '\\').Replace('"', '\"').Replace("`r`n", '\n').Replace("`n", '\n').Replace("`r", '\n')
+}
+
 function Get-Meta([object]$o, [string]$k, [string]$d) {
     $v = $o.$k
     if ([string]::IsNullOrWhiteSpace([string]$v)) { return $d }
@@ -185,6 +190,36 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
     $listTitle = Get-Meta $pack '列表标题' '自营商品'
     $listIntro = Get-Meta $pack '列表简介' '由【公司名称】自营发货，面向企业客户提供通讯与办公设备批量采购，支持对公转账、增值税发票与全国配送。'
     $buyWord = Get-Meta $pack '采购说明' '采购与售后'
+    $salesVal = Get-Meta $pack '销售栏目' '通讯设备销售'
+
+    # 生成 js\goods.js：订单页按 ?sku= 读取，不依赖详情页 DOM
+    $gb = New-Object System.Text.StringBuilder
+    [void]$gb.AppendLine('// 商品与套餐数据：由 内容库\商品 生成，请勿手工修改')
+    [void]$gb.AppendLine('const goodsData = [')
+    for ($gi = 0; $gi -lt $items.Count; $gi++) {
+        $gIt = $items[$gi]
+        [void]$gb.AppendLine('    {')
+        [void]$gb.AppendLine('        编号: "' + (To-JsString $gIt.编号) + '",')
+        [void]$gb.AppendLine('        名称: "' + (To-JsString $gIt.名称) + '",')
+        [void]$gb.AppendLine('        品类: "' + (To-JsString $gIt.品类) + '",')
+        [void]$gb.AppendLine('        价格: ' + [int]$gIt.价格 + ',')
+        [void]$gb.AppendLine('        单位: "' + (To-JsString $gIt.单位) + '",')
+        [void]$gb.AppendLine('        图片: "' + (To-JsString $gIt.图片) + '",')
+        [void]$gb.AppendLine('        卖点: "' + (To-JsString $gIt.卖点) + '"')
+        if ($gi -eq $items.Count - 1) { [void]$gb.AppendLine('    }') } else { [void]$gb.AppendLine('    },') }
+    }
+    [void]$gb.AppendLine('];')
+    [void]$gb.AppendLine('')
+    [void]$gb.AppendLine('const packInfo = {')
+    [void]$gb.AppendLine('    销售栏目: "' + (To-JsString $salesVal) + '",')
+    [void]$gb.AppendLine('    栏目名: "' + (To-JsString $colName) + '",')
+    [void]$gb.AppendLine('    下单文案: "' + (To-JsString $buyText) + '",')
+    [void]$gb.AppendLine('    说明标题: "' + (To-JsString $descTitle) + '",')
+    [void]$gb.AppendLine('    规格标题: "' + (To-JsString $specTitle) + '"')
+    [void]$gb.AppendLine('};')
+    [void]$gb.AppendLine('')
+    [void]$gb.AppendLine('export { goodsData, packInfo };')
+    [System.IO.File]::WriteAllText((Join-Path (Join-Path $target 'js') 'goods.js'), $gb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 
     $imgSrc = Join-Path (Join-Path $root '内容库\图片库') $packName
     if (Test-Path -LiteralPath $imgSrc) {
@@ -275,10 +310,6 @@ if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $merchPa
             return @($arr | Select-Object -First ([Math]::Min($take, $arr.Count)))
         }
 
-        function To-JsString([string]$s) {
-            if ($null -eq $s) { return '' }
-            return $s.Replace('\', '\\').Replace('"', '\"').Replace("`r`n", '\n').Replace("`n", '\n').Replace("`r", '\n')
-        }
 
         $jobs = @(Shuffle-Take $jobsPool 6 $rand2)
         $pubs = @(Shuffle-Take $merchants 6 $rand2)
@@ -501,14 +532,26 @@ foreach ($f in $textFiles) {
     }
 }
 
-# ---------- 检查服务数据是否仍带模板残留（外地商户串场） ----------
-$dataFile = Join-Path (Join-Path $target 'js') 'data.js'
-if (Test-Path -LiteralPath $dataFile) {
-    $dataText = [System.IO.File]::ReadAllText($dataFile)
-    foreach ($bad in @('吉林', '长春', '壹贰叁肆伍')) {
-        if ($dataText.Contains($bad)) {
-            $warnings.Add("js\data.js 仍含“" + $bad + "”，说明服务数据没走内容库，请检查 内容库\服务 与 内容库\商户。")
+# ---------- 检查源站残留商户（整站扫描，命中即失败） ----------
+$sourceNames = @('壹贰叁肆伍（吉林省）企业管理有限公司', '吉林省元禾科技有限公司', '吉林省云隐科技有限公司', '长春铂弘商务服务有限公司', '壹贰叁肆伍')
+$residue = New-Object System.Collections.Generic.List[string]
+foreach ($f in (Get-ChildItem -LiteralPath $target -Recurse -File | Where-Object { $_.Extension -in '.html', '.js' })) {
+    $c = [System.IO.File]::ReadAllText($f.FullName)
+    foreach ($bad in $sourceNames) {
+        if ($c.Contains($bad)) {
+            $residue.Add($f.FullName.Substring($target.Length).TrimStart('\') + "  ->  " + $bad)
+            break
         }
+    }
+}
+
+# ---------- 检查 js 模块引用是否存在 ----------
+$missingJs = New-Object System.Collections.Generic.List[string]
+foreach ($f in (Get-ChildItem -LiteralPath $target -Recurse -File -Filter *.js)) {
+    $jst = [System.IO.File]::ReadAllText($f.FullName)
+    foreach ($m in [regex]::Matches($jst, "from\s+'\./([A-Za-z0-9_.-]+\.js)'")) {
+        $dep = Join-Path $f.DirectoryName $m.Groups[1].Value
+        if (-not (Test-Path -LiteralPath $dep)) { $missingJs.Add($f.Name + "  ->  " + $m.Groups[1].Value) }
     }
 }
 
@@ -589,6 +632,21 @@ if ($broken.Count -gt 0) {
     exit 1
 }
 
+if ($residue.Count -gt 0) {
+    Write-Host ""
+    Write-Host ("失败：站点里仍有源站示例商户 " + $residue.Count + " 处：") -ForegroundColor Red
+    foreach ($r in $residue) { Write-Host ("  " + $r) -ForegroundColor Red }
+    Write-Host "请检查 Src 页面模板与 内容库\商户 后重新生成。" -ForegroundColor Red
+    exit 1
+}
+
+if ($missingJs.Count -gt 0) {
+    Write-Host ""
+    Write-Host ("失败：脚本站内引用缺失 " + $missingJs.Count + " 处：") -ForegroundColor Red
+    foreach ($m in $missingJs) { Write-Host ("  " + $m) -ForegroundColor Red }
+    exit 1
+}
+
 Write-Host ""
-Write-Host "校验通过：无残留占位符，无站内断链。" -ForegroundColor Green
+Write-Host "校验通过：无残留占位符，无源站商户残留，无断链，脚本引用完整。" -ForegroundColor Green
 exit 0
