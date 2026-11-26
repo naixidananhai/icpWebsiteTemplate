@@ -4,7 +4,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>{{名称}} - 【公司简称】自营商品</title>
+		<title>{{名称}} - 【公司简称】{{栏目名}}</title>
 		<meta name="description" content="{{名称}}：{{卖点}}">
 		<link rel="stylesheet" type="text/css" href="../css/reset.css">
 		<link rel="stylesheet" type="text/css" href="../css/main.css">
@@ -24,9 +24,7 @@
 					<li class="interval">|</li>
 					<li><a href="../pages/job-list.html">企业咨询</a></li>
 					<li class="interval">|</li>
-					<li><a href="../pages/second-hand-list.html">通讯设备销售</a></li>
-					<li class="interval">|</li>
-					<li><a href="list.html">自营商品</a></li>
+					<li><a href="list.html">{{栏目名}}</a></li>
 					<li class="interval">|</li>
 					<li><a href="../pages/rules.html">合规中心</a></li>
 				</ul>
@@ -35,7 +33,7 @@
 
 		<div class="goods_wrap">
 			<div class="breadcrumb">
-				<a href="../index.html">首页</a><span>/</span><a href="list.html">自营商品</a><span>/</span><a href="list.html">{{品类}}</a><span>/</span>{{名称}}
+				<a href="../index.html">首页</a><span>/</span><a href="list.html">{{栏目名}}</a><span>/</span><a href="list.html">{{品类}}</a><span>/</span>{{名称}}
 			</div>
 
 			<section class="goods_section">
@@ -56,21 +54,21 @@
 							<span>库存充足，支持批量议价</span>
 						</div>
 						<div class="buy_row">
-							<a href="../pages/order.html?sku={{编号}}" class="primary_btn">立即下单</a>
-							<a href="../pages/merchant.html" class="secondary_btn">批量采购咨询</a>
+							<a href="../pages/order.html?sku={{编号}}" class="primary_btn">{{下单文案}}</a>
+							<a href="../pages/merchant.html" class="secondary_btn">{{配套按钮文案}}</a>
 						</div>
 						<div class="store_box">
 							<p>发布店铺：<strong>{{店铺}}</strong>（平台自营）</p>
 							<p>客服热线：<a class="contact-link" href="tel:【客服热线】">【客服热线】</a>　投诉邮箱：<a class="contact-link" href="mailto:【投诉邮箱】">【投诉邮箱】</a></p>
-							<p>发货与售后：全国配送，签收 7 日内可申请退换，企业客户可开增值税发票。</p>
+							<p>{{履约说明}}</p>
 						</div>
 					</div>
 				</div>
 
 				<div class="goods_detail">
-					<h3>商品说明</h3>
+					<h3>{{说明标题}}</h3>
 					<p>{{描述}}</p>
-					<h3>规格参数</h3>
+					<h3>{{规格标题}}</h3>
 					<table class="spec_table">
 						<tbody>
 							{{参数行HTML}}

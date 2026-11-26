@@ -11,6 +11,17 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Format-Price($v) {
+    if ($v -is [int] -or $v -is [long] -or $v -is [double] -or $v -is [decimal]) { return ('{0:N0}' -f [double]$v) }
+    return [string]$v
+}
+
+function Get-Meta([object]$o, [string]$k, [string]$d) {
+    $v = $o.$k
+    if ([string]::IsNullOrWhiteSpace([string]$v)) { return $d }
+    return [string]$v
+}
+
 function Fail([string]$msg) {
     Write-Host ""
     Write-Host $msg -ForegroundColor Red
@@ -164,6 +175,17 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
     $detailTpl = [System.IO.File]::ReadAllText((Join-Path $root '内容库\模板\商品详情.html'))
     $listTpl = [System.IO.File]::ReadAllText((Join-Path $root '内容库\模板\商品列表.html'))
 
+    # 商品包的栏目文案：服务类套餐会用到“自营服务 / 立即预约”等说法
+    $colName = Get-Meta $pack '栏目名' '自营商品'
+    $buyText = Get-Meta $pack '下单文案' '立即下单'
+    $sideText = Get-Meta $pack '配套按钮文案' '批量采购咨询'
+    $deliverText = Get-Meta $pack '履约说明' '发货与售后：全国配送，签收 7 日内可申请退换，企业客户可开增值税发票。'
+    $descTitle = Get-Meta $pack '说明标题' '商品说明'
+    $specTitle = Get-Meta $pack '规格标题' '规格参数'
+    $listTitle = Get-Meta $pack '列表标题' '自营商品'
+    $listIntro = Get-Meta $pack '列表简介' '由【公司名称】自营发货，面向企业客户提供通讯与办公设备批量采购，支持对公转账、增值税发票与全国配送。'
+    $buyWord = Get-Meta $pack '采购说明' '采购与售后'
+
     $imgSrc = Join-Path (Join-Path $root '内容库\图片库') $packName
     if (Test-Path -LiteralPath $imgSrc) {
         $imgDst = Join-Path $target 'images\goods'
@@ -180,7 +202,7 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
         return ('<div class="goods_card" data-cat="' + $it.品类 + '"><a href="' + $it.编号 + '.html">' +
                 '<div class="thumb"><img src="../images/goods/' + $it.图片 + '" alt="' + $it.名称 + '"></div>' +
                 '<div class="body"><h4>' + $it.名称 + '</h4>' +
-                '<p class="p">¥' + $it.价格 + '<span>/' + $it.单位 + '</span></p>' +
+                '<p class="p">¥' + (Format-Price $it.价格) + '<span>/' + $it.单位 + '</span></p>' +
                 '<p class="s">' + $it.卖点 + '</p></div></a></div>')
     }
 
@@ -194,10 +216,12 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
 
         $html = $detailTpl
         $html = $html.Replace('{{编号}}', $it.编号).Replace('{{名称}}', $it.名称).Replace('{{品类}}', $it.品类)
-        $html = $html.Replace('{{价格}}', $it.价格).Replace('{{单位}}', $it.单位).Replace('{{图片}}', $it.图片)
+        $html = $html.Replace('{{价格}}', (Format-Price $it.价格)).Replace('{{单位}}', $it.单位).Replace('{{图片}}', $it.图片)
         $html = $html.Replace('{{卖点}}', $it.卖点).Replace('{{描述}}', $it.描述)
         $html = $html.Replace('{{标签HTML}}', $tags).Replace('{{参数行HTML}}', $rows).Replace('{{相关HTML}}', $related)
         $html = $html.Replace('{{店铺}}', '【公司简称】自营店')
+        $html = $html.Replace('{{栏目名}}', $colName).Replace('{{下单文案}}', $buyText).Replace('{{配套按钮文案}}', $sideText)
+        $html = $html.Replace('{{履约说明}}', $deliverText).Replace('{{说明标题}}', $descTitle).Replace('{{规格标题}}', $specTitle)
         [System.IO.File]::WriteAllText((Join-Path (Join-Path $target 'pages') ($it.编号 + '.html')), $html, (New-Object System.Text.UTF8Encoding($false)))
         $goodsPages++
     }
@@ -208,6 +232,7 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
     $cards = ""
     foreach ($it in $items) { $cards += (New-GoodsCard $it) }
     $listHtml = $listTpl.Replace('{{分类按钮HTML}}', $btns).Replace('{{卡片HTML}}', $cards)
+    $listHtml = $listHtml.Replace('{{栏目名}}', $colName).Replace('{{列表标题}}', $listTitle).Replace('{{列表简介}}', $listIntro).Replace('{{采购说明}}', $buyWord)
     [System.IO.File]::WriteAllText((Join-Path (Join-Path $target 'pages') 'list.html'), $listHtml, (New-Object System.Text.UTF8Encoding($false)))
 
     $goodsStats = ("商品：" + $goodsPages + " 个详情页 + 1 个列表页（包：" + $packName + "，主题：" + $themeName + "）")
@@ -215,15 +240,22 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
 
 # ---------- 服务与商户数据：按内容库 + 主体种子生成 js\data.js ----------
 $dataStats = ""
-$jobsPoolPath = Join-Path $root '内容库\服务\企业咨询.json'
-$svcPoolPath = Join-Path $root '内容库\服务\通讯设备.json'
-$merchPath = Join-Path $root '内容库\商户\商户池.json'
-if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $svcPoolPath) -and (Test-Path -LiteralPath $merchPath)) {
-    $jobsPool = @(((Get-Content -LiteralPath $jobsPoolPath -Raw -Encoding UTF8) | ConvertFrom-Json).条目)
-    $svcPool = @(((Get-Content -LiteralPath $svcPoolPath -Raw -Encoding UTF8) | ConvertFrom-Json).条目)
-    $merchants = @(((Get-Content -LiteralPath $merchPath -Raw -Encoding UTF8) | ConvertFrom-Json).商户)
+$svcDir = Join-Path (Join-Path $root '内容库\服务') $packName
+if (-not (Test-Path -LiteralPath $svcDir)) { $svcDir = Join-Path $root '内容库\服务' }
+$jobsPoolPath = Join-Path $svcDir '企业咨询.json'
+$tradePath = Join-Path $svcDir '交易.json'
+$merchPath = Join-Path (Join-Path $root '内容库\商户') ($packName + '.json')
+if (-not (Test-Path -LiteralPath $merchPath)) { $merchPath = Join-Path (Join-Path $root '内容库\商户') '通讯与办公设备.json' }
 
-    if ($jobsPool.Count -eq 0 -or $svcPool.Count -eq 0 -or $merchants.Count -eq 0) {
+if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $merchPath)) {
+    $jobsPool = @(((Get-Content -LiteralPath $jobsPoolPath -Raw -Encoding UTF8) | ConvertFrom-Json).条目)
+    $merchants = @(((Get-Content -LiteralPath $merchPath -Raw -Encoding UTF8) | ConvertFrom-Json).商户)
+    $tradePool = @()
+    if (Test-Path -LiteralPath $tradePath) {
+        $tradePool = @(((Get-Content -LiteralPath $tradePath -Raw -Encoding UTF8) | ConvertFrom-Json).条目)
+    }
+
+    if ($jobsPool.Count -eq 0 -or $merchants.Count -eq 0) {
         $warnings.Add("内容库\服务 或 内容库\商户 为空，data.js 保留模板原内容。")
     } else {
         $baseSeed = 0
@@ -249,13 +281,33 @@ if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $svcPool
         }
 
         $jobs = @(Shuffle-Take $jobsPool 6 $rand2)
-        $svcs = @(Shuffle-Take $svcPool 6 $rand2)
         $pubs = @(Shuffle-Take $merchants 6 $rand2)
 
-        $prodImgs = @()
-        if ($null -ne (Get-Variable -Name items -Scope Script -ErrorAction SilentlyContinue) -and $items) {
-            $prodImgs = @($items | ForEach-Object { $_.图片 })
+        $prodItems = @()
+        if ($null -ne (Get-Variable -Name items -ErrorAction SilentlyContinue)) { $prodItems = @($items) }
+
+        # 交易条目：有 交易.json 就用内容库；没有就从商品包派生（服务套餐站）
+        $tradeSrc = '内容库'
+        if ($tradePool.Count -gt 0) {
+            $trades = @(Shuffle-Take $tradePool 6 $rand2)
+        } elseif ($prodItems.Count -gt 0) {
+            $tradeSrc = '商品包派生'
+            $pick = @(Shuffle-Take $prodItems ([Math]::Min(6, $prodItems.Count)) $rand2)
+            $trades = @()
+            foreach ($pi in $pick) {
+                $trades += [pscustomobject]@{
+                    标题 = [string]$pi.名称
+                    价格 = [int]$pi.价格
+                    单位 = [string]$pi.单位
+                    描述 = [string]$pi.卖点
+                    图片 = [string]$pi.图片
+                }
+            }
+        } else {
+            $trades = @()
         }
+
+        $prodImgs = @($prodItems | ForEach-Object { [string]$_.图片 })
         if ($prodImgs.Count -eq 0) { $prodImgs = @('job.webp') }
 
         $now = Get-Date
@@ -277,29 +329,26 @@ if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $svcPool
             if ($i -eq $jobs.Count - 1) { [void]$jobsJs.AppendLine('    }') } else { [void]$jobsJs.AppendLine('    },') }
         }
 
-        $svcsJs = New-Object System.Text.StringBuilder
-        for ($i = 0; $i -lt $svcs.Count; $i++) {
-            $s = $svcs[$i]; $p = $pubs[$i % $pubs.Count]
-            # 按“图片”关键词在商品包里找同名图片，保证图和标题对得上
+        $tradesJs = New-Object System.Text.StringBuilder
+        for ($i = 0; $i -lt $trades.Count; $i++) {
+            $s = $trades[$i]; $p = $pubs[$i % $pubs.Count]
             $kw = [string]$s.图片
             $img = ''
-            $prodItems = @()
-            if ($null -ne (Get-Variable -Name items -ErrorAction SilentlyContinue)) { $prodItems = @($items) }
             foreach ($pi in $prodItems) {
                 if ([System.IO.Path]::GetFileNameWithoutExtension([string]$pi.图片) -eq $kw) { $img = [string]$pi.图片; break }
             }
             if (-not $img) { $img = $prodImgs[$i % $prodImgs.Count] }
-            [void]$svcsJs.AppendLine('    {')
-            [void]$svcsJs.AppendLine('        id: ' + ($i + 1) + ',')
-            [void]$svcsJs.AppendLine('        title: "' + (To-JsString $s.标题) + '",')
-            [void]$svcsJs.AppendLine('        price: ' + $s.价格 + ',')
-            [void]$svcsJs.AppendLine('        condition: "' + (To-JsString $s.单位) + '",')
-            [void]$svcsJs.AppendLine('        location: "线上下单 / 全国配送",')
-            [void]$svcsJs.AppendLine('        description: "' + (To-JsString $s.描述) + '",')
-            [void]$svcsJs.AppendLine('        images: ["../images/goods/' + (To-JsString $img) + '"],')
-            [void]$svcsJs.AppendLine('        publishDate: "' + $now.AddDays(-2 - $i).ToString('yyyy-M-dd') + '",')
-            [void]$svcsJs.AppendLine('        publisher: { id: ' + (101 + $i) + ', name: "' + (To-JsString $p.名称) + '", phone: "登录后可见", avatar: "" }')
-            if ($i -eq $svcs.Count - 1) { [void]$svcsJs.AppendLine('    }') } else { [void]$svcsJs.AppendLine('    },') }
+            [void]$tradesJs.AppendLine('    {')
+            [void]$tradesJs.AppendLine('        id: ' + ($i + 1) + ',')
+            [void]$tradesJs.AppendLine('        title: "' + (To-JsString $s.标题) + '",')
+            [void]$tradesJs.AppendLine('        price: ' + $s.价格 + ',')
+            [void]$tradesJs.AppendLine('        condition: "' + (To-JsString $s.单位) + '",')
+            [void]$tradesJs.AppendLine('        location: "线上下单 / 全国配送",')
+            [void]$tradesJs.AppendLine('        description: "' + (To-JsString $s.描述) + '",')
+            [void]$tradesJs.AppendLine('        images: ["../images/goods/' + (To-JsString $img) + '"],')
+            [void]$tradesJs.AppendLine('        publishDate: "' + $now.AddDays(-2 - $i).ToString('yyyy-M-dd') + '",')
+            [void]$tradesJs.AppendLine('        publisher: { id: ' + (101 + $i) + ', name: "' + (To-JsString $p.名称) + '", phone: "登录后可见", avatar: "" }')
+            if ($i -eq $trades.Count - 1) { [void]$tradesJs.AppendLine('    }') } else { [void]$tradesJs.AppendLine('    },') }
         }
 
         $svcImgSrc = Join-Path (Join-Path $root '内容库\图片库') '服务'
@@ -323,7 +372,7 @@ if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $svcPool
         [void]$sb.AppendLine('];')
         [void]$sb.AppendLine('')
         [void]$sb.AppendLine('const secondHandData = [')
-        [void]$sb.Append($svcsJs.ToString())
+        [void]$sb.Append($tradesJs.ToString())
         [void]$sb.AppendLine('];')
         [void]$sb.AppendLine('')
         [void]$sb.AppendLine($defaultBlock)
@@ -339,7 +388,36 @@ if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $svcPool
         [void]$sb.AppendLine('export { jobsData, secondHandData };')
         [System.IO.File]::WriteAllText($dataPath, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 
-        $dataStats = ("服务：" + $jobs.Count + " 条咨询 + " + $svcs.Count + " 条设备，发布方取商户池 " + $pubs.Count + " 家")
+        $dataStats = ("服务：" + $jobs.Count + " 条咨询 + " + $trades.Count + " 条交易（" + $tradeSrc + "），发布方取商户池 " + $pubs.Count + " 家")
+    }
+}
+
+# ---------- 行业文案：销售栏目名与首页业务段落 ----------
+if ($null -ne (Get-Variable -Name pack -ErrorAction SilentlyContinue)) {
+    $salesLabel = Get-Meta $pack '销售栏目' '通讯设备销售'
+    $colName = Get-Meta $pack '栏目名' '自营商品'
+    if ($salesLabel -ne '通讯设备销售') {
+        foreach ($f in (Get-ChildItem -LiteralPath $target -Recurse -File | Where-Object { $_.Extension -in '.html', '.js' })) {
+            $txt = [System.IO.File]::ReadAllText($f.FullName)
+            if ($txt.Contains('通讯设备销售')) {
+                $txt = $txt.Replace('通讯设备销售', $salesLabel)
+                # 导航改指向自营套餐页，而不是交易信息列表
+                $txt = $txt.Replace('href="pages/second-hand-list.html">' + $salesLabel, 'href="pages/list.html">' + $salesLabel)
+                $txt = $txt.Replace('href="second-hand-list.html">' + $salesLabel, 'href="list.html">' + $salesLabel)
+                $txt = $txt.Replace('进入自营商品', '进入' + $colName)
+                [System.IO.File]::WriteAllText($f.FullName, $txt, (New-Object System.Text.UTF8Encoding($false)))
+            }
+        }
+    }
+    $heroNew = Get-Meta $pack '首页商品段落' ''
+    if (-not [string]::IsNullOrWhiteSpace($heroNew)) {
+        $idxPath = Join-Path $target 'index.html'
+        $idxTxt = [System.IO.File]::ReadAllText($idxPath)
+        $oldHero = '<p>基于在线数据处理与交易处理业务资质（EDI），围绕通讯设备、移动终端、智能家庭消费设备、办公设备及电子用品等商品，提供在线展示、下单、支付、履约的完整电子商务流程，平台留存交易处理记录。</p>'
+        if ($idxTxt.Contains($oldHero)) {
+            $idxTxt = $idxTxt.Replace($oldHero, '<p>' + $heroNew + '</p>')
+            [System.IO.File]::WriteAllText($idxPath, $idxTxt, (New-Object System.Text.UTF8Encoding($false)))
+        }
     }
 }
 
@@ -413,6 +491,9 @@ if (-not [string]::IsNullOrWhiteSpace($licenseRel)) {
 $leftTokens = New-Object System.Collections.Generic.List[string]
 foreach ($f in $textFiles) {
     $t2 = [System.IO.File]::ReadAllText($f.FullName)
+    if ($t2.Contains('{{')) {
+        $leftTokens.Add($f.FullName.Substring($target.Length).TrimStart('\') + "  ->  未替换的模板变量 {{…}}")
+    }
     foreach ($k in $knownKeys) {
         if (([regex]::Matches($t2, [regex]::Escape("【" + $k + "】"))).Count -gt 0) {
             $leftTokens.Add($f.FullName.Substring($target.Length).TrimStart('\') + "  ->  【" + $k + "】")
