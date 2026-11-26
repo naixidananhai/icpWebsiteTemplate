@@ -1,0 +1,124 @@
+.table td {
+ border:1px solid #cccacc;
+ height:35px;
+ text-align:center;
+ vertical-align:middle;
+ line-height:35px;
+ color:#807e80;
+ background-color:#fdfdfe
+}
+.dc-aide-tips {
+ color:#666
+}
+.dc-aide-tips font-size 14px .b-type2 {
+ margin-left:10px;
+ position:relative;
+ text-indent:15px
+}
+.i-sizeStar {
+ background-image:url(//shop.vipstatic.com/img/detail/detail-sprites-hash-a93083c0.png?320e9bf1);
+ background-position:-327px -234px;
+ width:12px;
+ height:11px;
+ display:inline-block;
+ margin-right:10px
+}
+.dc_hidden {
+ display:none
+}
+.dc-table-btn {
+ height:40px;
+ line-height:40px;
+ text-align:center;
+ border:1px solid #ededed;
+ border-top:0;
+ cursor:pointer
+}
+.dc-table-btn i {
+ vertical-align:middle;
+ margin-left:2px
+}
+.dc-table-more .dc_hidden {
+ display:table-row
+}
+.dc-info {
+ padding:20px 0 40px 0;
+ font-size:14px
+}
+.dc-table {
+ font-size:14px;
+ width:100%;
+ font-family:arial,\5FAE\8F6F\96C5\9ED1
+}
+.dc-table td {
+ border:1px solid #ededed;
+ padding:10px;
+ color:#999;
+ width:370px
+}
+.dc-table .dc-table-tit {
+ text-align:right;
+ background-color:#f5f5f5;
+ color:#666;
+ width:90px;
+ font-weight:700;
+ vertical-align:middle
+}
+.measure-pic-wrapper {
+ margin-top:10px
+}
+.dc-attr {
+ float:right;
+ width:410px
+}
+.dc-attr-tit {
+ font-size:14px;
+ padding-bottom:20px;
+ font-weight:700
+}
+
+.pop{
+	text-align: center;
+	margin: 0px 0px 10px 18px;
+	}
+.pop a{
+	color: #666666;
+	background: #f9f9f9;
+	border: #cdcdcd solid 1px;
+	display: block;
+	width: 80px;
+	height: 30px;
+	margin-left: 50px;
+	line-height: 30px;
+	text-align: center;
+	font-size: 12px;}
+.pop a:hover{ color: #000000; text-decoration: none;}
+.pop a img{vertical-align:middle;margin-bottom:3px; margin-right:4px;}
+.jd-service{
+	width: 220px;
+	text-align: center;
+	margin-top: 10px;
+}
+
+.seller-pop-box {
+    width: 200px;
+    overflow: hidden;
+    padding: 10px 0px 10px 20px;
+}
+
+.seller-pop-box h4{
+	font-size: 18px;
+	line-height: 36px;
+}
+
+
+.user-content-a{
+	font-size: 16px;
+	line-height: 32px;
+}
+
+.user-content-a .user-d h6{
+	font-size: 18px;
+	line-height: 40px;
+	font-weight: bold;
+}
