@@ -10,6 +10,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
+$logDir = Join-Path $root '生成日志'
+New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 
 function Fail([string]$msg) {
     Write-Host ""
@@ -61,13 +63,13 @@ $tmpDir = Join-Path $root "临时\配置"
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-$ledgerPath = Join-Path $root ("生成记录_" + $stamp + ".csv")
+$ledgerPath = Join-Path $logDir ("生成记录_" + $stamp + ".csv")
 
 # 只保留最近几份台账/报告，避免根目录越堆越多
 foreach ($pair in @(@('生成记录_*.csv', 9), @('批量报告_*.md', 4), @('相似度矩阵_*.csv', 4))) {
     $pattern = $pair[0]
     $keep = $pair[1]
-    $files = @(Get-ChildItem -LiteralPath $root -File -Filter $pattern | Sort-Object LastWriteTime -Descending)
+    $files = @(Get-ChildItem -LiteralPath $logDir -File -Filter $pattern | Sort-Object LastWriteTime -Descending)
     if ($files.Count -gt $keep) {
         $files | Select-Object -Skip $keep | Remove-Item -Force -ErrorAction SilentlyContinue
     }
@@ -145,8 +147,8 @@ foreach ($row in $rows) {
 $results | Export-Csv -LiteralPath $ledgerPath -NoTypeInformation -Encoding UTF8
 
 # ---------- 批量报告：文案重复度 / 图片复用率 ----------
-$reportPath = Join-Path $root ("批量报告_" + $stamp + ".md")
-$matrixPath = Join-Path $root ("相似度矩阵_" + $stamp + ".csv")
+$reportPath = Join-Path $logDir ("批量报告_" + $stamp + ".md")
+$matrixPath = Join-Path $logDir ("相似度矩阵_" + $stamp + ".csv")
 
 $siteStats = @()
 foreach ($r in $results) {
