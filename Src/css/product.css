@@ -1,0 +1,73 @@
+/* 自营商品页样式：列表、详情、卡片，全部基于 main.css 的设计变量 */
+
+.goods_wrap { width: 1200px; margin: 0 auto; }
+
+.breadcrumb { padding: 18px 0 0; color: var(--c-ink-mute); font-size: 13px; }
+.breadcrumb a { color: var(--c-ink-mute); text-decoration: none; }
+.breadcrumb a:hover { color: var(--c-primary); }
+.breadcrumb span { margin: 0 6px; }
+
+.goods_section { padding: 20px 0 60px; }
+
+.goods_top { display: flex; gap: 40px; align-items: flex-start; margin-top: 18px; }
+
+.goods_media { width: 460px; flex: 0 0 460px; background: var(--c-canvas-soft); border: 1px solid var(--c-hairline); border-radius: var(--r-xl); padding: 24px; }
+.goods_media img { width: 100%; display: block; border-radius: var(--r-md); }
+
+.goods_info { flex: 1; min-width: 0; }
+.goods_title { font-size: 28px; line-height: 1.35; color: var(--c-ink); margin: 0 0 14px; font-weight: 600; }
+
+.tag_list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; }
+.tag_list li { font-size: 12px; color: var(--c-primary-deep); background: var(--c-primary-subdued); border-radius: var(--r-pill); padding: 4px 12px; }
+
+.price_line { background: var(--c-canvas-soft); border-radius: var(--r-lg); padding: 18px 22px; margin-bottom: 18px; }
+.price_num { font-size: 34px; color: var(--c-primary); font-weight: 600; }
+.price_num em { font-style: normal; font-size: 22px; margin-right: 2px; }
+.price_unit { font-size: 13px; color: var(--c-ink-mute); margin-left: 8px; }
+
+.goods_desc { font-size: 14px; line-height: 1.9; color: var(--c-ink-2); margin-bottom: 22px; }
+
+.qty_row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 14px; color: var(--c-ink-mute); }
+.qty_row input { width: 70px; height: 36px; border: 1px solid var(--c-hairline-input); border-radius: var(--r-sm); text-align: center; font-size: 14px; color: var(--c-ink); }
+
+.buy_row { display: flex; gap: 12px; margin-bottom: 26px; }
+.buy_row .primary_btn, .buy_row .secondary_btn { min-width: 160px; text-align: center; padding: 12px 22px; }
+
+.store_box { border-top: 1px solid var(--c-hairline); padding-top: 18px; font-size: 13px; color: var(--c-ink-mute); line-height: 2; }
+.store_box strong { color: var(--c-ink); font-weight: 600; }
+
+.goods_detail { margin-top: 50px; border-top: 1px solid var(--c-hairline); padding-top: 34px; }
+.goods_detail h3 { font-size: 20px; color: var(--c-ink); margin: 0 0 14px; }
+.goods_detail p { font-size: 14px; line-height: 1.95; color: var(--c-ink-2); margin-bottom: 30px; }
+
+.spec_table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.spec_table th, .spec_table td { border: 1px solid var(--c-hairline); padding: 10px 14px; text-align: left; }
+.spec_table th { width: 180px; background: var(--c-canvas-soft); color: var(--c-ink-mute); font-weight: 500; }
+
+.related { margin-top: 50px; }
+.related h3 { font-size: 20px; color: var(--c-ink); margin: 0 0 18px; }
+
+.goods_grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.goods_card { border: 1px solid var(--c-hairline); border-radius: var(--r-lg); overflow: hidden; background: var(--c-canvas); transition: box-shadow .2s, transform .2s; }
+.goods_card:hover { box-shadow: var(--sh-2); transform: translateY(-2px); }
+.goods_card a { text-decoration: none; color: inherit; display: block; }
+.goods_card .thumb { background: var(--c-canvas-soft); padding: 14px; }
+.goods_card .thumb img { width: 100%; display: block; border-radius: var(--r-sm); }
+.goods_card .body { padding: 14px 16px 18px; }
+.goods_card h4 { font-size: 14px; line-height: 1.5; color: var(--c-ink); margin: 0 0 10px; font-weight: 500; height: 42px; overflow: hidden; }
+.goods_card .p { font-size: 18px; color: var(--c-primary); font-weight: 600; }
+.goods_card .p span { font-size: 12px; color: var(--c-ink-mute); font-weight: 400; margin-left: 4px; }
+.goods_card .s { font-size: 12px; color: var(--c-ink-mute); line-height: 1.7; margin-top: 8px; height: 40px; overflow: hidden; }
+
+.cat_bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 26px; }
+.cat_bar button { border: 1px solid var(--c-hairline); background: var(--c-canvas); color: var(--c-ink-2); border-radius: var(--r-pill); padding: 7px 16px; font-size: 13px; cursor: pointer; }
+.cat_bar button.active, .cat_bar button:hover { border-color: var(--c-primary); color: var(--c-primary); }
+
+@media (max-width: 1280px) {
+  .goods_wrap { width: auto; margin: 0 20px; }
+}
+@media (max-width: 900px) {
+  .goods_top { flex-direction: column; }
+  .goods_media { width: 100%; flex: none; }
+  .goods_grid { grid-template-columns: repeat(2, 1fr); }
+}

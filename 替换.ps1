@@ -46,7 +46,7 @@ $warnings = New-Object System.Collections.Generic.List[string]
 # ---------- 收集键值 ----------
 $map = [ordered]@{}
 foreach ($p in $cfg.PSObject.Properties) {
-    if ($p.Name -eq '营业执照图片') { continue }
+    if ($p.Name -in '营业执照图片', '商品包', '主题') { continue }
     $v = [string]$p.Value
     if ($v -match '[【】]') { Fail ("配置项【" + $p.Name + "】的值里含中文方括号，替换后会残留占位符，请去掉。") }
     if ($v -match '[<>]') { Fail ("配置项【" + $p.Name + "】的值里含 < 或 >，会破坏网页结构，请改写。") }
@@ -109,6 +109,125 @@ if (Test-Path -LiteralPath $target) {
 }
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -Path (Join-Path $template "*") -Destination $target -Recurse -Force
+
+# ---------- 主题配色：一套模板换主色 ----------
+$themeName = [string]$cfg.'主题'
+if ([string]::IsNullOrWhiteSpace($themeName)) { $themeName = '靛蓝' }
+$palettes = @{
+    '靛蓝' = @('#533afd', '#4434d4', '#2e2b8c', '#665efd', '#b9b9f9')
+    '青绿' = @('#0f766e', '#115e59', '#134e4a', '#14b8a6', '#99f6e4')
+    '深蓝' = @('#1d4ed8', '#1e40af', '#1e3a8a', '#3b82f6', '#bfdbfe')
+    '暖棕' = @('#b45309', '#92400e', '#78350f', '#d97706', '#fde68a')
+    '石墨' = @('#334155', '#1e293b', '#0f172a', '#475569', '#cbd5e1')
+}
+if (-not $palettes.ContainsKey($themeName)) {
+    $warnings.Add("主题“" + $themeName + "”不在预设里，已回退为靛蓝。可选：" + (($palettes.Keys) -join '、'))
+    $themeName = '靛蓝'
+}
+$pal = $palettes[$themeName]
+$themeCss = ":root{`r`n  --c-primary: " + $pal[0] + ";`r`n  --c-primary-deep: " + $pal[1] + ";`r`n  --c-primary-press: " + $pal[2] + ";`r`n  --c-primary-soft: " + $pal[3] + ";`r`n  --c-primary-subdued: " + $pal[4] + ";`r`n}`r`n"
+[System.IO.File]::WriteAllText((Join-Path $target 'css\theme.css'), $themeCss, (New-Object System.Text.UTF8Encoding($false)))
+
+foreach ($f in (Get-ChildItem -LiteralPath $target -Recurse -File -Filter *.html)) {
+    $t = [System.IO.File]::ReadAllText($f.FullName)
+    if ($t -match 'theme\.css') { continue }
+    $rel = 'css/theme.css'
+    if ($f.DirectoryName -ne $target) { $rel = '../css/theme.css' }
+    $line = "`t`t<link rel=""stylesheet"" type=""text/css"" href=""$rel"">`r`n`t</head>"
+    $t = $t.Replace('</head>', $line)
+    [System.IO.File]::WriteAllText($f.FullName, $t, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# ---------- 商品页：按商品包生成详情页与列表页 ----------
+$packName = [string]$cfg.'商品包'
+$goodsStats = ""
+if (-not [string]::IsNullOrWhiteSpace($packName)) {
+    $packPath = Join-Path (Join-Path $root '内容库\商品') ($packName + '.json')
+    if (-not (Test-Path -LiteralPath $packPath)) {
+        Fail ("找不到商品包：" + $packPath + "`r`n请检查 主体信息.json 里的 商品包 字段。")
+    }
+    $pack = (Get-Content -LiteralPath $packPath -Raw -Encoding UTF8) | ConvertFrom-Json
+    $items = @($pack.商品)
+    if ($items.Count -eq 0) { Fail ("商品包“" + $packName + "”里没有商品。") }
+
+    # 按主体名称派生的种子打乱商品顺序：不同主体排序不同，同一主体每次生成一致
+    $seed = 0
+    foreach ($ch in $company.ToCharArray()) { $seed = ($seed * 31 + [int]$ch) % 2147483647 }
+    $rand = New-Object System.Random([Math]::Abs($seed))
+    $shuffled = @($items)
+    for ($s = $shuffled.Count - 1; $s -gt 0; $s--) {
+        $j = $rand.Next($s + 1)
+        $tmp = $shuffled[$s]; $shuffled[$s] = $shuffled[$j]; $shuffled[$j] = $tmp
+    }
+    $items = $shuffled
+
+    $detailTpl = [System.IO.File]::ReadAllText((Join-Path $root '内容库\模板\商品详情.html'))
+    $listTpl = [System.IO.File]::ReadAllText((Join-Path $root '内容库\模板\商品列表.html'))
+
+    $imgSrc = Join-Path (Join-Path $root '内容库\图片库') $packName
+    if (Test-Path -LiteralPath $imgSrc) {
+        $imgDst = Join-Path $target 'images\goods'
+        New-Item -ItemType Directory -Path $imgDst -Force | Out-Null
+        Copy-Item -Path (Join-Path $imgSrc '*') -Destination $imgDst -Force
+    }
+
+    # 清掉模板里可能残留的静态商品页
+    Get-ChildItem -LiteralPath (Join-Path $target 'pages') -File -Filter *.html |
+        Where-Object { $_.Name -match '^a\d+\.html$' -or $_.Name -eq 'list.html' } |
+        Remove-Item -Force
+
+    function New-GoodsCard([object]$it) {
+        return ('<div class="goods_card" data-cat="' + $it.品类 + '"><a href="' + $it.编号 + '.html">' +
+                '<div class="thumb"><img src="../images/goods/' + $it.图片 + '" alt="' + $it.名称 + '"></div>' +
+                '<div class="body"><h4>' + $it.名称 + '</h4>' +
+                '<p class="p">¥' + $it.价格 + '<span>/' + $it.单位 + '</span></p>' +
+                '<p class="s">' + $it.卖点 + '</p></div></a></div>')
+    }
+
+    $goodsPages = 0
+    for ($i = 0; $i -lt $items.Count; $i++) {
+        $it = $items[$i]
+        $tags = (($it.标签 | ForEach-Object { '<li>' + $_ + '</li>' }) -join '')
+        $rows = (($it.参数 | ForEach-Object { '<tr><th>' + $_[0] + '</th><td>' + $_[1] + '</td></tr>' }) -join "`r`n")
+        $related = ""
+        for ($k = 1; $k -le 3; $k++) { $related += (New-GoodsCard $items[($i + $k) % $items.Count]) }
+
+        $html = $detailTpl
+        $html = $html.Replace('{{编号}}', $it.编号).Replace('{{名称}}', $it.名称).Replace('{{品类}}', $it.品类)
+        $html = $html.Replace('{{价格}}', $it.价格).Replace('{{单位}}', $it.单位).Replace('{{图片}}', $it.图片)
+        $html = $html.Replace('{{卖点}}', $it.卖点).Replace('{{描述}}', $it.描述)
+        $html = $html.Replace('{{标签HTML}}', $tags).Replace('{{参数行HTML}}', $rows).Replace('{{相关HTML}}', $related)
+        $html = $html.Replace('{{店铺}}', '【公司简称】自营店')
+        [System.IO.File]::WriteAllText((Join-Path (Join-Path $target 'pages') ($it.编号 + '.html')), $html, (New-Object System.Text.UTF8Encoding($false)))
+        $goodsPages++
+    }
+
+    $cats = @($items | ForEach-Object { $_.品类 } | Sort-Object -Unique)
+    $btns = '<button class="active" data-cat="全部">全部</button>'
+    foreach ($c in $cats) { $btns += ('<button data-cat="' + $c + '">' + $c + '</button>') }
+    $cards = ""
+    foreach ($it in $items) { $cards += (New-GoodsCard $it) }
+    $listHtml = $listTpl.Replace('{{分类按钮HTML}}', $btns).Replace('{{卡片HTML}}', $cards)
+    [System.IO.File]::WriteAllText((Join-Path (Join-Path $target 'pages') 'list.html'), $listHtml, (New-Object System.Text.UTF8Encoding($false)))
+
+    $goodsStats = ("商品：" + $goodsPages + " 个详情页 + 1 个列表页（包：" + $packName + "，主题：" + $themeName + "）")
+}
+
+# ---------- 站点地图：按实际页面生成 ----------
+$sitemap = New-Object System.Text.StringBuilder
+[void]$sitemap.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
+[void]$sitemap.AppendLine('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+foreach ($f in (Get-ChildItem -LiteralPath $target -Recurse -File -Filter *.html)) {
+    if ($f.Name -eq '404.html') { continue }
+    $rel = $f.FullName.Substring($target.Length).Replace('\', '/')
+    $pri = '0.6'
+    if ($rel -eq '/index.html') { $pri = '1.0' }
+    elseif ($rel -match '/(platform|job-list|second-hand-list|list)\.html$') { $pri = '0.8' }
+    elseif ($rel -match '/a\d+\.html$') { $pri = '0.5' }
+    [void]$sitemap.AppendLine("  <url><loc>【站点域名】$rel</loc><priority>$pri</priority></url>")
+}
+[void]$sitemap.AppendLine('</urlset>')
+[System.IO.File]::WriteAllText((Join-Path $target 'sitemap.xml'), $sitemap.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 
 # ---------- 执行替换 ----------
 $textFiles = Get-ChildItem -LiteralPath $target -Recurse -File | Where-Object { $_.Extension -in '.html', '.js', '.css', '.txt', '.xml' }
@@ -214,6 +333,7 @@ Write-Host "生成完成" -ForegroundColor Green
 Write-Host ("输出目录：" + $target)
 Write-Host ("主体：" + $company + "（" + $short + "）")
 Write-Host ("页面：" + $pageCount + " 个（含 404），改动文件：" + $filesChanged + " 个，整站约 " + $totalKB + " KB")
+if ($goodsStats) { Write-Host ("  " + $goodsStats) }
 Write-Host "替换统计："
 foreach ($k in $map.Keys) {
     $n = 0
