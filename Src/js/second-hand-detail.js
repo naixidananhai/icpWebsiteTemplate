@@ -1,5 +1,6 @@
 // 导入数据和工具函数
 import { secondHandData, getSafeImageUrl } from './data.js';
+import { packInfo } from './goods.js';
 
 // 等待DOM加载完成
 document.addEventListener('DOMContentLoaded', function() {
@@ -55,7 +56,7 @@ function loadSecondHandDetail(itemId) {
             <img src="${imageUrl}" alt="${item.title}">
         </div>
         <div class="detail-content">
-            <h3>设备说明</h3>
+            <h3>${packInfo.说明标题 || "商品说明"}</h3>
             <p>${item.description}</p>
         </div>
         <div class="detail-actions">

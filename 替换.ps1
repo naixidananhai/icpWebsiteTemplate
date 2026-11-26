@@ -450,6 +450,21 @@ if ($null -ne (Get-Variable -Name pack -ErrorAction SilentlyContinue)) {
             [System.IO.File]::WriteAllText($idxPath, $idxTxt, (New-Object System.Text.UTF8Encoding($false)))
         }
     }
+
+    # 页面里的栏目类模板变量（非商品模板）
+    $tokenMap = @{
+        '{{栏目名}}'   = $colName
+        '{{销售栏目}}' = $salesLabel
+        '{{列表标题}}' = (Get-Meta $pack '列表标题' ($colName + '列表'))
+        '{{列表简介}}' = (Get-Meta $pack '列表简介' ('平台在售的' + $colName + '，支持在线下单与履约。'))
+    }
+    foreach ($f in (Get-ChildItem -LiteralPath $target -Recurse -File -Filter *.html)) {
+        $txt = [System.IO.File]::ReadAllText($f.FullName)
+        if ($txt.Contains('{{')) {
+            foreach ($k in $tokenMap.Keys) { $txt = $txt.Replace($k, [string]$tokenMap[$k]) }
+            [System.IO.File]::WriteAllText($f.FullName, $txt, (New-Object System.Text.UTF8Encoding($false)))
+        }
+    }
 }
 
 # ---------- 站点地图：按实际页面生成 ----------
