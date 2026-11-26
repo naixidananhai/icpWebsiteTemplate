@@ -2,11 +2,11 @@
 chcp 65001 >nul
 title 泳桔科技官网 - 本地预览
 
-rem ---------- 进入网站目录 ----------
-cd /d "%~dp0网站" 2>nul
+rem ---------- 进入站点目录 ----------
+cd /d "%~dp0Src" 2>nul
 if not exist "index.html" (
     echo.
-    echo [错误] 没有找到网站目录 "网站"，请确认它和本文件在同一层。
+    echo [错误] 没有找到站点目录 "Src"，请确认它和本文件在同一层。
     echo.
     pause
     exit /b 1
