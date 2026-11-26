@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>【站点域名】/index.html</loc><priority>1.0</priority></url>
+  <url><loc>【站点域名】/pages/a1.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a10.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a11.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a12.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a2.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a3.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a4.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a5.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a6.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a7.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a8.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/a9.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/agreement.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/complaint.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/job-detail.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/job-list.html</loc><priority>0.8</priority></url>
+  <url><loc>【站点域名】/pages/list.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/login-legacy.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/login-platform.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/merchant.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/order.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/platform.html</loc><priority>0.8</priority></url>
+  <url><loc>【站点域名】/pages/post.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/privacy.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/register-legacy.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/register-platform.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/rules.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/ruzhu.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/second-hand-detail.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/second-hand-list.html</loc><priority>0.8</priority></url>
+  <url><loc>【站点域名】/pages/security.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/user-center.html</loc><priority>0.6</priority></url>
+  <url><loc>【站点域名】/pages/xieyi.html</loc><priority>0.6</priority></url>
+</urlset>

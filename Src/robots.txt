@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: 【站点域名】/sitemap.xml

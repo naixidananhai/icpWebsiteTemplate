@@ -1,132 +1,125 @@
-$(function(){
+// 遗留注册页表单校验（原 jQuery 版本改写为原生 JS，去掉对 jQuery 的依赖）
+(function () {
+	var errorName = false;
+	var errorPassword = false;
+	var errorCheckPassword = false;
+	var errorEmail = false;
+	var errorCheck = false;
 
-	var error_name = false;
-	var error_password = false;
-	var error_check_password = false;
-	var error_email = false;
-	var error_check = false;
+	function pick(id) {
+		return document.getElementById(id);
+	}
 
+	function tipOf(el) {
+		if (!el) { return null; }
+		var next = el.nextElementSibling;
+		while (next && !next.classList.contains('error_tip')) { next = next.nextElementSibling; }
+		return next;
+	}
 
-	$('#user_name').blur(function() {
-		check_user_name();
-	});
+	function showTip(el, msg) {
+		var tip = tipOf(el);
+		if (!tip) { return; }
+		tip.textContent = msg;
+		tip.style.display = 'block';
+	}
 
-	$('#pwd').blur(function() {
-		check_pwd();
-	});
+	function hideTip(el) {
+		var tip = tipOf(el);
+		if (tip) { tip.style.display = 'none'; }
+	}
 
-	$('#cpwd').blur(function() {
-		check_cpwd();
-	});
-
-	$('#email').blur(function() {
-		check_email();
-	});
-
-	$('#allow').click(function() {
-		if($(this).is(':checked'))
-		{
-			error_check = false;
-			$(this).siblings('span').hide();
-		}
-		else
-		{
-			error_check = true;
-			$(this).siblings('span').html('请勾选同意');
-			$(this).siblings('span').show();
-		}
-	});
-
-
-	function check_user_name(){
-		var len = $('#user_name').val().length;
-		if(len<5||len>20)
-		{
-			$('#user_name').next().html('请输入5-20个字符的用户名')
-			$('#user_name').next().show();
-			error_name = true;
-		}
-		else
-		{
-			$('#user_name').next().hide();
-			error_name = false;
+	function checkUserName() {
+		var el = pick('user_name');
+		if (!el) { return; }
+		var len = el.value.length;
+		if (len < 5 || len > 20) {
+			showTip(el, '请输入5-20个字符的用户名');
+			errorName = true;
+		} else {
+			hideTip(el);
+			errorName = false;
 		}
 	}
 
-	function check_pwd(){
-		var len = $('#pwd').val().length;
-		if(len<8||len>20)
-		{
-			$('#pwd').next().html('密码最少8位，最长20位')
-			$('#pwd').next().show();
-			error_password = true;
+	function checkPwd() {
+		var el = pick('pwd');
+		if (!el) { return; }
+		var len = el.value.length;
+		if (len < 8 || len > 20) {
+			showTip(el, '密码最少8位，最长20位');
+			errorPassword = true;
+		} else {
+			hideTip(el);
+			errorPassword = false;
 		}
-		else
-		{
-			$('#pwd').next().hide();
-			error_password = false;
-		}		
 	}
 
-
-	function check_cpwd(){
-		var pass = $('#pwd').val();
-		var cpass = $('#cpwd').val();
-
-		if(pass!=cpass)
-		{
-			$('#cpwd').next().html('两次输入的密码不一致')
-			$('#cpwd').next().show();
-			error_check_password = true;
+	function checkCpwd() {
+		var pwd = pick('pwd');
+		var cpwd = pick('cpwd');
+		if (!pwd || !cpwd) { return; }
+		if (pwd.value !== cpwd.value) {
+			showTip(cpwd, '两次输入的密码不一致');
+			errorCheckPassword = true;
+		} else {
+			hideTip(cpwd);
+			errorCheckPassword = false;
 		}
-		else
-		{
-			$('#cpwd').next().hide();
-			error_check_password = false;
-		}		
-		
 	}
 
-	function check_email(){
-		var re = /^[a-z0-9][\w\.\-]*@[a-z0-9\-]+(\.[a-z]{2,5}){1,2}$/;
-
-		if(re.test($('#email').val()))
-		{
-			$('#email').next().hide();
-			error_email = false;
+	function checkEmail() {
+		var el = pick('email');
+		if (!el) { return; }
+		var re = /^[a-z0-9][\w.\-]*@[a-z0-9\-]+(\.[a-z]{2,5}){1,2}$/;
+		if (re.test(el.value)) {
+			hideTip(el);
+			errorEmail = false;
+		} else {
+			showTip(el, '你输入的邮箱格式不正确');
+			errorEmail = true;
 		}
-		else
-		{
-			$('#email').next().html('你输入的邮箱格式不正确')
-			$('#email').next().show();
-			error_check_password = true;
-		}
-
 	}
 
+	document.addEventListener('DOMContentLoaded', function () {
+		var userName = pick('user_name');
+		var pwd = pick('pwd');
+		var cpwd = pick('cpwd');
+		var email = pick('email');
+		var allow = pick('allow');
+		var form = pick('reg_form');
 
-	$('#reg_form').submit(function() {
-		check_user_name();
-		check_pwd();
-		check_cpwd();
-		check_email();
+		if (userName) { userName.addEventListener('blur', checkUserName); }
+		if (pwd) { pwd.addEventListener('blur', checkPwd); }
+		if (cpwd) { cpwd.addEventListener('blur', checkCpwd); }
+		if (email) { email.addEventListener('blur', checkEmail); }
 
-		if(error_name == false && error_password == false && error_check_password == false && error_email == false && error_check == false)
-		{
-			return true;
+		if (allow) {
+			allow.addEventListener('click', function () {
+				var span = allow.nextElementSibling;
+				while (span && !span.classList.contains('error_tip')) { span = span.nextElementSibling; }
+				if (allow.checked) {
+					errorCheck = false;
+					if (span) { span.style.display = 'none'; }
+				} else {
+					errorCheck = true;
+					if (span) {
+						span.textContent = '请勾选同意';
+						span.style.display = 'block';
+					}
+				}
+			});
 		}
-		else
-		{
-			return false;
-		}
 
+		if (form) {
+			form.addEventListener('submit', function (e) {
+				checkUserName();
+				checkPwd();
+				checkCpwd();
+				checkEmail();
+				var ok = !errorName && !errorPassword && !errorCheckPassword && !errorEmail && !errorCheck;
+				if (!ok) { e.preventDefault(); }
+			});
+		}
 	});
-
-
-
-
-
-
-
-
-})
+})();
