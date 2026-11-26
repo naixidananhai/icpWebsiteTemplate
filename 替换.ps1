@@ -177,6 +177,13 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
     }
     $items = $shuffled
 
+    # 按主体再从商品池里取子集：不同公司经营的重点商品不同，避免 50 个站SKU完全一致
+    $minKeep = 6
+    $maxKeep = [Math]::Min($items.Count, 10)
+    if ($maxKeep -lt $minKeep) { $minKeep = $maxKeep }
+    $keepCount = $minKeep + $rand.Next($maxKeep - $minKeep + 1)
+    $items = @($items | Select-Object -First $keepCount)
+
     $detailTpl = [System.IO.File]::ReadAllText((Join-Path $root '内容库\模板\商品详情.html'))
     $listTpl = [System.IO.File]::ReadAllText((Join-Path $root '内容库\模板\商品列表.html'))
 
