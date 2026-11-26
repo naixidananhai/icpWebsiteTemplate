@@ -12,7 +12,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 function Format-Price($v) {
-    if ($v -is [int] -or $v -is [long] -or $v -is [double] -or $v -is [decimal]) { return ('{0:N0}' -f [double]$v) }
+    if ($null -eq $v) { return '' }
+    $n = 0.0
+    if ([double]::TryParse([string]$v, [ref]$n)) { return ('{0:N0}' -f $n) }
     return [string]$v
 }
 
