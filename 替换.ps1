@@ -213,6 +213,136 @@ if (-not [string]::IsNullOrWhiteSpace($packName)) {
     $goodsStats = ("商品：" + $goodsPages + " 个详情页 + 1 个列表页（包：" + $packName + "，主题：" + $themeName + "）")
 }
 
+# ---------- 服务与商户数据：按内容库 + 主体种子生成 js\data.js ----------
+$dataStats = ""
+$jobsPoolPath = Join-Path $root '内容库\服务\企业咨询.json'
+$svcPoolPath = Join-Path $root '内容库\服务\通讯设备.json'
+$merchPath = Join-Path $root '内容库\商户\商户池.json'
+if ((Test-Path -LiteralPath $jobsPoolPath) -and (Test-Path -LiteralPath $svcPoolPath) -and (Test-Path -LiteralPath $merchPath)) {
+    $jobsPool = @(((Get-Content -LiteralPath $jobsPoolPath -Raw -Encoding UTF8) | ConvertFrom-Json).条目)
+    $svcPool = @(((Get-Content -LiteralPath $svcPoolPath -Raw -Encoding UTF8) | ConvertFrom-Json).条目)
+    $merchants = @(((Get-Content -LiteralPath $merchPath -Raw -Encoding UTF8) | ConvertFrom-Json).商户)
+
+    if ($jobsPool.Count -eq 0 -or $svcPool.Count -eq 0 -or $merchants.Count -eq 0) {
+        $warnings.Add("内容库\服务 或 内容库\商户 为空，data.js 保留模板原内容。")
+    } else {
+        $baseSeed = 0
+        if ($null -ne (Get-Variable -Name seed -ErrorAction SilentlyContinue)) { $baseSeed = $seed }
+        if ($baseSeed -eq 0) {
+            foreach ($ch in $company.ToCharArray()) { $baseSeed = ($baseSeed * 31 + [int]$ch) % 2147483647 }
+        }
+        $seed2 = ($baseSeed + 7919) % 2147483647
+        $rand2 = New-Object System.Random([Math]::Abs($seed2))
+
+        function Shuffle-Take([object[]]$pool, [int]$take, [System.Random]$rng) {
+            $arr = @($pool)
+            for ($s = $arr.Count - 1; $s -gt 0; $s--) {
+                $j = $rng.Next($s + 1)
+                $tmp = $arr[$s]; $arr[$s] = $arr[$j]; $arr[$j] = $tmp
+            }
+            return @($arr | Select-Object -First ([Math]::Min($take, $arr.Count)))
+        }
+
+        function To-JsString([string]$s) {
+            if ($null -eq $s) { return '' }
+            return $s.Replace('\', '\\').Replace('"', '\"').Replace("`r`n", '\n').Replace("`n", '\n').Replace("`r", '\n')
+        }
+
+        $jobs = @(Shuffle-Take $jobsPool 6 $rand2)
+        $svcs = @(Shuffle-Take $svcPool 6 $rand2)
+        $pubs = @(Shuffle-Take $merchants 6 $rand2)
+
+        $prodImgs = @()
+        if ($null -ne (Get-Variable -Name items -Scope Script -ErrorAction SilentlyContinue) -and $items) {
+            $prodImgs = @($items | ForEach-Object { $_.图片 })
+        }
+        if ($prodImgs.Count -eq 0) { $prodImgs = @('job.webp') }
+
+        $now = Get-Date
+        $jobsJs = New-Object System.Text.StringBuilder
+        for ($i = 0; $i -lt $jobs.Count; $i++) {
+            $j = $jobs[$i]; $p = $pubs[$i % $pubs.Count]
+            $suf = @('', '-b', '-c')[$i % 3]
+            [void]$jobsJs.AppendLine('    {')
+            [void]$jobsJs.AppendLine('        id: ' + ($i + 1) + ',')
+            [void]$jobsJs.AppendLine('        title: "' + (To-JsString $j.标题) + '",')
+            [void]$jobsJs.AppendLine('        salary: "' + (To-JsString $j.价格) + '",')
+            [void]$jobsJs.AppendLine('        location: "线上服务 / 全国",')
+            [void]$jobsJs.AppendLine('        description: "' + (To-JsString $j.描述) + '",')
+            [void]$jobsJs.AppendLine('        requirements: "' + (To-JsString $j.要求) + '",')
+            [void]$jobsJs.AppendLine('        company: "【公司简称】",')
+            [void]$jobsJs.AppendLine('        images: ["../images/service/consult' + $suf + '.webp"],')
+            [void]$jobsJs.AppendLine('        publishDate: "' + $now.AddDays(-3 - $i).ToString('yyyy-M-dd') + '",')
+            [void]$jobsJs.AppendLine('        publisher: { id: ' + (101 + $i) + ', name: "' + (To-JsString $p.名称) + '", phone: "登录后可见", avatar: "" }')
+            if ($i -eq $jobs.Count - 1) { [void]$jobsJs.AppendLine('    }') } else { [void]$jobsJs.AppendLine('    },') }
+        }
+
+        $svcsJs = New-Object System.Text.StringBuilder
+        for ($i = 0; $i -lt $svcs.Count; $i++) {
+            $s = $svcs[$i]; $p = $pubs[$i % $pubs.Count]
+            # 按“图片”关键词在商品包里找同名图片，保证图和标题对得上
+            $kw = [string]$s.图片
+            $img = ''
+            $prodItems = @()
+            if ($null -ne (Get-Variable -Name items -ErrorAction SilentlyContinue)) { $prodItems = @($items) }
+            foreach ($pi in $prodItems) {
+                if ([System.IO.Path]::GetFileNameWithoutExtension([string]$pi.图片) -eq $kw) { $img = [string]$pi.图片; break }
+            }
+            if (-not $img) { $img = $prodImgs[$i % $prodImgs.Count] }
+            [void]$svcsJs.AppendLine('    {')
+            [void]$svcsJs.AppendLine('        id: ' + ($i + 1) + ',')
+            [void]$svcsJs.AppendLine('        title: "' + (To-JsString $s.标题) + '",')
+            [void]$svcsJs.AppendLine('        price: ' + $s.价格 + ',')
+            [void]$svcsJs.AppendLine('        condition: "' + (To-JsString $s.单位) + '",')
+            [void]$svcsJs.AppendLine('        location: "线上下单 / 全国配送",')
+            [void]$svcsJs.AppendLine('        description: "' + (To-JsString $s.描述) + '",')
+            [void]$svcsJs.AppendLine('        images: ["../images/goods/' + (To-JsString $img) + '"],')
+            [void]$svcsJs.AppendLine('        publishDate: "' + $now.AddDays(-2 - $i).ToString('yyyy-M-dd') + '",')
+            [void]$svcsJs.AppendLine('        publisher: { id: ' + (101 + $i) + ', name: "' + (To-JsString $p.名称) + '", phone: "登录后可见", avatar: "" }')
+            if ($i -eq $svcs.Count - 1) { [void]$svcsJs.AppendLine('    }') } else { [void]$svcsJs.AppendLine('    },') }
+        }
+
+        $svcImgSrc = Join-Path (Join-Path $root '内容库\图片库') '服务'
+        if (Test-Path -LiteralPath $svcImgSrc) {
+            $svcImgDst = Join-Path $target 'images\service'
+            New-Item -ItemType Directory -Path $svcImgDst -Force | Out-Null
+            Copy-Item -Path (Join-Path $svcImgSrc '*') -Destination $svcImgDst -Force
+        }
+
+        $dataPath = Join-Path (Join-Path $target 'js') 'data.js'
+        $origData = [System.IO.File]::ReadAllText($dataPath)
+        $defaultBlock = [regex]::Match($origData, '(?s)const defaultImages = \{.*?\n\};').Value
+        if ([string]::IsNullOrWhiteSpace($defaultBlock)) { $defaultBlock = 'const defaultImages = { job: "", secondHand: "" };' }
+
+        $sb = New-Object System.Text.StringBuilder
+        [void]$sb.AppendLine('// 平台演示数据：由 内容库\服务、内容库\商户 按主体种子生成，请勿手工修改')
+        [void]$sb.AppendLine('// 主体：【公司名称】')
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('const jobsData = [')
+        [void]$sb.Append($jobsJs.ToString())
+        [void]$sb.AppendLine('];')
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('const secondHandData = [')
+        [void]$sb.Append($svcsJs.ToString())
+        [void]$sb.AppendLine('];')
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($defaultBlock)
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('// 工具函数：获取安全的图片URL')
+        [void]$sb.AppendLine('export function getSafeImageUrl(type, originalUrl) {')
+        [void]$sb.AppendLine('    if (originalUrl && originalUrl.trim()) {')
+        [void]$sb.AppendLine('        return originalUrl;')
+        [void]$sb.AppendLine('    }')
+        [void]$sb.AppendLine('    return defaultImages[type] || defaultImages.job;')
+        [void]$sb.AppendLine('}')
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('export { jobsData, secondHandData };')
+        [System.IO.File]::WriteAllText($dataPath, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+
+        $dataStats = ("服务：" + $jobs.Count + " 条咨询 + " + $svcs.Count + " 条设备，发布方取商户池 " + $pubs.Count + " 家")
+    }
+}
+
 # ---------- 站点地图：按实际页面生成 ----------
 $sitemap = New-Object System.Text.StringBuilder
 [void]$sitemap.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
@@ -290,6 +420,17 @@ foreach ($f in $textFiles) {
     }
 }
 
+# ---------- 检查服务数据是否仍带模板残留（外地商户串场） ----------
+$dataFile = Join-Path (Join-Path $target 'js') 'data.js'
+if (Test-Path -LiteralPath $dataFile) {
+    $dataText = [System.IO.File]::ReadAllText($dataFile)
+    foreach ($bad in @('吉林', '长春', '壹贰叁肆伍')) {
+        if ($dataText.Contains($bad)) {
+            $warnings.Add("js\data.js 仍含“" + $bad + "”，说明服务数据没走内容库，请检查 内容库\服务 与 内容库\商户。")
+        }
+    }
+}
+
 # ---------- 检查站内断链（href / src / CSS url()） ----------
 $broken = New-Object System.Collections.Generic.List[string]
 function Test-LocalRef([string]$baseDir, [string]$ref) {
@@ -334,6 +475,7 @@ Write-Host ("输出目录：" + $target)
 Write-Host ("主体：" + $company + "（" + $short + "）")
 Write-Host ("页面：" + $pageCount + " 个（含 404），改动文件：" + $filesChanged + " 个，整站约 " + $totalKB + " KB")
 if ($goodsStats) { Write-Host ("  " + $goodsStats) }
+if ($dataStats) { Write-Host ("  " + $dataStats) }
 Write-Host "替换统计："
 foreach ($k in $map.Keys) {
     $n = 0

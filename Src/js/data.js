@@ -3,7 +3,7 @@ const jobsData = [
     {
         id: 1,
         title: "企业管理咨询年度顾问",
-        company: "壹贰叁肆伍（吉林省）企业管理有限公司",
+        company: "启联通讯设备有限公司",
         salary: "¥3,000/月起",
         location: "线上服务 / 全国",
         description: "面向中小企业提供经营诊断、组织流程梳理、岗位职责优化和管理制度搭建等付费咨询服务，按月跟进落地执行。",
@@ -12,7 +12,7 @@ const jobsData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 101,
-            name: "壹贰叁肆伍（吉林省）企业管理有限公司",
+            name: "启联通讯设备有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -20,7 +20,7 @@ const jobsData = [
     {
         id: 2,
         title: "软件项目立项与实施咨询",
-        company: "吉林省元禾科技有限公司",
+        company: "恒信办公设备有限公司",
         salary: "¥1,200/次起",
         location: "线上服务 / 全国",
         description: "为企业软件项目提供需求梳理、预算评估、实施计划、供应商沟通和验收标准设计，帮助企业降低项目沟通成本。",
@@ -29,7 +29,7 @@ const jobsData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 102,
-            name: "吉林省元禾科技有限公司",
+            name: "恒信办公设备有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -37,7 +37,7 @@ const jobsData = [
     {
         id: 3,
         title: "IT运维与设备采购咨询",
-        company: "吉林省云隐科技有限公司",
+        company: "云脉信息科技有限公司",
         salary: "¥800/次起",
         location: "线上服务 / 远程支持",
         description: "为办公网络、电脑终端、打印设备、会议设备等采购与运维场景提供方案咨询，包含配置建议、预算对比和运维计划。",
@@ -46,7 +46,7 @@ const jobsData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 103,
-            name: "吉林省云隐科技有限公司",
+            name: "云脉信息科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -54,7 +54,7 @@ const jobsData = [
     {
         id: 4,
         title: "企业资质与材料整理咨询",
-        company: "长春铂弘商务服务有限公司",
+        company: "通联智能科技有限公司",
         salary: "¥1,500/项起",
         location: "线上服务 / 全国",
         description: "协助企业梳理项目申报、合作入驻、平台备案等材料清单，提供资料规范性检查、目录整理和提交前审核建议。",
@@ -63,7 +63,7 @@ const jobsData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 104,
-            name: "长春铂弘商务服务有限公司",
+            name: "通联智能科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -71,7 +71,7 @@ const jobsData = [
     {
         id: 5,
         title: "数据安全与合规咨询",
-        company: "吉林省云隐科技有限公司",
+        company: "云脉信息科技有限公司",
         salary: "¥2,000/次起",
         location: "线上服务 / 全国",
         description: "围绕企业网站、小程序、客户信息管理和办公数据流转，提供基础数据安全检查、制度建议和风险提示。",
@@ -80,7 +80,7 @@ const jobsData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 103,
-            name: "吉林省云隐科技有限公司",
+            name: "云脉信息科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -88,7 +88,7 @@ const jobsData = [
     {
         id: 6,
         title: "企业数字化培训咨询",
-        company: "壹贰叁肆伍（吉林省）企业管理有限公司",
+        company: "启联通讯设备有限公司",
         salary: "¥2,800/场起",
         location: "线上服务 / 全国",
         description: "为企业团队提供办公软件协同、线上营销工具、基础数据管理和信息化流程使用培训，支持半天或全天定制课程。",
@@ -97,7 +97,7 @@ const jobsData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 101,
-            name: "壹贰叁肆伍（吉林省）企业管理有限公司",
+            name: "启联通讯设备有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -117,7 +117,7 @@ const secondHandData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 102,
-            name: "吉林省元禾科技有限公司",
+            name: "恒信办公设备有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -133,7 +133,7 @@ const secondHandData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 104,
-            name: "长春铂弘商务服务有限公司",
+            name: "通联智能科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -149,7 +149,7 @@ const secondHandData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 103,
-            name: "吉林省云隐科技有限公司",
+            name: "云脉信息科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -165,7 +165,7 @@ const secondHandData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 103,
-            name: "吉林省云隐科技有限公司",
+            name: "云脉信息科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -181,7 +181,7 @@ const secondHandData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 104,
-            name: "长春铂弘商务服务有限公司",
+            name: "通联智能科技有限公司",
             phone: "登录后可见",
             avatar: ""
         }
@@ -197,7 +197,7 @@ const secondHandData = [
         publishDate: "2026-9-08",
         publisher: {
             id: 102,
-            name: "吉林省元禾科技有限公司",
+            name: "恒信办公设备有限公司",
             phone: "登录后可见",
             avatar: ""
         }
