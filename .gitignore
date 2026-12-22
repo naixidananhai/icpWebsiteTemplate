@@ -13,6 +13,9 @@ Desktop.ini
 .vscode/
 .idea/
 
+# 本地协作工具数据
+.workbuddy/
+
 # 生成产物（由 替换.ps1 生成，不入库）
 发布/
 
